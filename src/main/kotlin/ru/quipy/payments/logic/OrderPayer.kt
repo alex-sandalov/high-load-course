@@ -30,7 +30,7 @@ class OrderPayer {
         256,
         0L,
         TimeUnit.MILLISECONDS,
-        LinkedBlockingQueue(32),
+а        LinkedBlockingQueue(512),
         NamedThreadFactory("payment-submission-executor"),
         ThreadPoolExecutor.AbortPolicy()
     )
