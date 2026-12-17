@@ -8,12 +8,10 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
-import ru.quipy.common.utils.TokenBucketRateLimiter
 import ru.quipy.orders.repository.OrderRepository
 import ru.quipy.payments.logic.OrderPayer
 import java.util.*
 import java.util.concurrent.RejectedExecutionException
-import java.util.concurrent.TimeUnit
 
 @RestController
 class APIController(
@@ -21,14 +19,11 @@ class APIController(
     private val orderPayer: OrderPayer,
     meterRegistry: MeterRegistry,
     @Value("\${payment.service-name}") serviceName: String,
-    @Value("\${payment.admission.rate-per-second}") admissionRate: Int,
-    @Value("\${payment.admission.capacity}") admissionCapacity: Int,
     @param:Value("\${payment.admission.retry-after-seconds}") private val retryAfterSeconds: Int,
 ) {
 
     val logger: Logger = LoggerFactory.getLogger(APIController::class.java)
 
-    private val paymentAdmission = TokenBucketRateLimiter(admissionRate, admissionCapacity, 1, TimeUnit.SECONDS)
     private val clientRejections = meterRegistry.counter("payment.client.rejections", "service", serviceName)
 
     @PostMapping("/users")
@@ -69,7 +64,6 @@ class APIController(
     @PostMapping("/orders/{orderId}/payment")
     fun payOrder(@PathVariable orderId: UUID, @RequestParam deadline: Long): PaymentSubmissionDto {
         val order = orderRepository.findById(orderId) ?: throw IllegalArgumentException("No such order $orderId")
-        if (!paymentAdmission.tick()) throw RejectedExecutionException("Payment admission limit reached")
 
         val paymentId = UUID.randomUUID()
         val createdAt = orderPayer.processPayment(orderId, order.price, paymentId, deadline)

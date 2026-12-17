@@ -64,7 +64,8 @@ class PaymentAccountsConfig {
                     paymentProviderHostPort,
                     token,
                     requestTimeout,
-                    meterRegistry
+                    meterRegistry,
+                    javaClient
                 )
             }
     }

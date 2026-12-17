@@ -30,9 +30,9 @@ class OrderPayer {
         256,
         0L,
         TimeUnit.MILLISECONDS,
-        LinkedBlockingQueue(512),
+        LinkedBlockingQueue(2200),
         NamedThreadFactory("payment-submission-executor"),
-        ThreadPoolExecutor.AbortPolicy()
+        ThreadPoolExecutor.CallerRunsPolicy()
     )
 
     fun processPayment(orderId: UUID, amount: Int, paymentId: UUID, deadline: Long): Long {
