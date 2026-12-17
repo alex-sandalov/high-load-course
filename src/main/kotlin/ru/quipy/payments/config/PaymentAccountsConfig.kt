@@ -41,7 +41,11 @@ class PaymentAccountsConfig {
     lateinit var requestTimeout: Duration
 
     @Bean
-    fun accountAdapters(paymentService: EventSourcingService<UUID, PaymentAggregate, PaymentAggregateState>, meterRegistry: MeterRegistry): List<PaymentExternalSystemAdapter> {
+    fun accountAdapters(
+        paymentService: EventSourcingService<UUID, PaymentAggregate, PaymentAggregateState>,
+        meterRegistry: MeterRegistry,
+        paymentCoroutines: PaymentCoroutineScope,
+    ): List<PaymentExternalSystemAdapter> {
         val request = HttpRequest.newBuilder()
             .uri(URI("http://${paymentProviderHostPort}/external/accounts?serviceName=$serviceName&token=$token"))
             .GET()
@@ -64,7 +68,10 @@ class PaymentAccountsConfig {
                     paymentProviderHostPort,
                     token,
                     requestTimeout,
-                    meterRegistry
+                    meterRegistry,
+                    javaClient,
+                    paymentCoroutines.scope,
+                    paymentCoroutines.databaseDispatcher,
                 )
             }
     }
